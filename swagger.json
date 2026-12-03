@@ -1,0 +1,1415 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API da Biblioteca Escolar",
+    "version": "1.0.0",
+    "description": "Gerenciamento de livros, usuários e empréstimos de uma biblioteca escolar."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Livros"
+    },
+    {
+      "name": "Usuários"
+    },
+    {
+      "name": "Empréstimos"
+    }
+  ],
+  "paths": {
+    "/livros": {
+      "get": {
+        "tags": [
+          "Livros"
+        ],
+        "summary": "Lista livros",
+        "description": "Retorna todos os registros de Livro, com filtros opcionais.",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Romance"
+          },
+          {
+            "name": "titulo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Dom"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista retornada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Livro"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Livros"
+        ],
+        "summary": "Cria Livro",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LivroInput"
+              },
+              "example": {
+                "titulo": "Dom Casmurro",
+                "autor": "Machado de Assis",
+                "isbn": "9788535911664",
+                "categoria": "Romance",
+                "quantidadeDisponivel": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Livro"
+                },
+                "example": {
+                  "id": 1,
+                  "titulo": "Dom Casmurro",
+                  "autor": "Machado de Assis",
+                  "isbn": "9788535911664",
+                  "categoria": "Romance",
+                  "quantidadeDisponivel": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Registro duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Registro duplicado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/livros/{id}": {
+      "get": {
+        "tags": [
+          "Livros"
+        ],
+        "summary": "Busca Livro por id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Livro"
+                },
+                "example": {
+                  "id": 1,
+                  "titulo": "Dom Casmurro",
+                  "autor": "Machado de Assis",
+                  "isbn": "9788535911664",
+                  "categoria": "Romance",
+                  "quantidadeDisponivel": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Livro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Livro não encontrado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Livros"
+        ],
+        "summary": "Atualiza Livro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LivroInput"
+              },
+              "example": {
+                "titulo": "Dom Casmurro",
+                "autor": "Machado de Assis",
+                "isbn": "9788535911664",
+                "categoria": "Romance",
+                "quantidadeDisponivel": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Livro"
+                },
+                "example": {
+                  "id": 1,
+                  "titulo": "Dom Casmurro",
+                  "autor": "Machado de Assis",
+                  "isbn": "9788535911664",
+                  "categoria": "Romance",
+                  "quantidadeDisponivel": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Livro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Livro não encontrado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Registro duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Registro duplicado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Livros"
+        ],
+        "summary": "Remove Livro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removido (sem corpo)"
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Livro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Livro não encontrado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Registro possui vínculos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Registro possui vínculos (empréstimos) e não pode ser removido"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios": {
+      "get": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Lista usuarios",
+        "description": "Retorna todos os registros de Usuário, com filtros opcionais.",
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aluno",
+                "professor"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista retornada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Usuario"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Cria Usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioInput"
+              },
+              "example": {
+                "nome": "Maria Silva",
+                "matricula": "2024001",
+                "email": "maria@escola.com",
+                "tipo": "aluno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Maria Silva",
+                  "matricula": "2024001",
+                  "email": "maria@escola.com",
+                  "tipo": "aluno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Registro duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Registro duplicado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Busca Usuário por id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Maria Silva",
+                  "matricula": "2024001",
+                  "email": "maria@escola.com",
+                  "tipo": "aluno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Usuário não encontrado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Atualiza Usuário",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioInput"
+              },
+              "example": {
+                "nome": "Maria Silva",
+                "matricula": "2024001",
+                "email": "maria@escola.com",
+                "tipo": "aluno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Maria Silva",
+                  "matricula": "2024001",
+                  "email": "maria@escola.com",
+                  "tipo": "aluno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Usuário não encontrado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Registro duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Registro duplicado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Remove Usuário",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removido (sem corpo)"
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Usuário não encontrado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Registro possui vínculos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Registro possui vínculos (empréstimos) e não pode ser removido"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/emprestimos": {
+      "get": {
+        "tags": [
+          "Empréstimos"
+        ],
+        "summary": "Lista empréstimos",
+        "description": "Atualiza para \"atrasado\" os empréstimos vencidos antes de retornar.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ativo",
+                "devolvido",
+                "atrasado"
+              ]
+            }
+          },
+          {
+            "name": "usuarioId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "livroId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista retornada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Emprestimo"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Empréstimos"
+        ],
+        "summary": "Realiza um empréstimo",
+        "description": "Regras: máx. 3 empréstimos simultâneos; prazo de 7 dias (aluno) ou 14 dias (professor); bloqueado se houver devolução atrasada; exige exemplar disponível.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmprestimoInput"
+              },
+              "example": {
+                "livroId": 1,
+                "usuarioId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Empréstimo criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Emprestimo"
+                },
+                "example": {
+                  "id": 1,
+                  "livroId": 1,
+                  "usuarioId": 1,
+                  "dataEmprestimo": "2026-11-05T12:00:00.000Z",
+                  "dataPrevistaDevolucao": "2026-11-12T12:00:00.000Z",
+                  "dataDevolucao": null,
+                  "status": "ativo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Livro ou usuário não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Livro ou usuário não encontrado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Regra de negócio violada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Usuário possui devoluções atrasadas e está bloqueado para novos empréstimos"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/emprestimos/{id}": {
+      "get": {
+        "tags": [
+          "Empréstimos"
+        ],
+        "summary": "Busca empréstimo por id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Emprestimo"
+                },
+                "example": {
+                  "id": 1,
+                  "livroId": 1,
+                  "usuarioId": 1,
+                  "dataEmprestimo": "2026-11-05T12:00:00.000Z",
+                  "dataPrevistaDevolucao": "2026-11-12T12:00:00.000Z",
+                  "dataDevolucao": null,
+                  "status": "ativo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Empréstimo não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Empréstimo não encontrado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/emprestimos/{id}/devolucao": {
+      "patch": {
+        "tags": [
+          "Empréstimos"
+        ],
+        "summary": "Registra a devolução",
+        "description": "Marca o empréstimo como devolvido e incrementa a quantidade disponível do livro.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Devolvido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Emprestimo"
+                },
+                "example": {
+                  "id": 1,
+                  "livroId": 1,
+                  "usuarioId": 1,
+                  "dataEmprestimo": "2026-11-05T12:00:00.000Z",
+                  "dataPrevistaDevolucao": "2026-11-12T12:00:00.000Z",
+                  "dataDevolucao": "2026-11-08T12:00:00.000Z",
+                  "status": "devolvido"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de entrada inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Dados de entrada inválidos",
+                  "detalhes": [
+                    {
+                      "campo": "body.titulo",
+                      "mensagem": "Required"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Empréstimo não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Empréstimo não encontrado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Empréstimo já devolvido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Este empréstimo já foi devolvido"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": "Erro interno do servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string"
+          },
+          "detalhes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "LivroInput": {
+        "type": "object",
+        "required": [
+          "titulo",
+          "autor",
+          "isbn",
+          "categoria",
+          "quantidadeDisponivel"
+        ],
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "autor": {
+            "type": "string"
+          },
+          "isbn": {
+            "type": "string",
+            "description": "10 ou 13 dígitos"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "quantidadeDisponivel": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Livro": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/LivroInput"
+          }
+        ]
+      },
+      "UsuarioInput": {
+        "type": "object",
+        "required": [
+          "nome",
+          "matricula",
+          "email",
+          "tipo"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "matricula": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "aluno",
+              "professor"
+            ]
+          }
+        }
+      },
+      "Usuario": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/UsuarioInput"
+          }
+        ]
+      },
+      "EmprestimoInput": {
+        "type": "object",
+        "required": [
+          "livroId",
+          "usuarioId"
+        ],
+        "properties": {
+          "livroId": {
+            "type": "integer"
+          },
+          "usuarioId": {
+            "type": "integer"
+          }
+        }
+      },
+      "Emprestimo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "livroId": {
+            "type": "integer"
+          },
+          "usuarioId": {
+            "type": "integer"
+          },
+          "dataEmprestimo": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dataPrevistaDevolucao": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dataDevolucao": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "devolvido",
+              "atrasado"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
